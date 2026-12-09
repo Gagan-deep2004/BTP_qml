@@ -1,0 +1,48 @@
+# Phase 2 (novelty) settings. The base configuration (base_imp/configs/base.yaml) is loaded unchanged;
+# this file only adds what the new code needs. Tuned/calibrated values live in
+# novelty_imp/configs/calibration.yaml and are merged in by novelty_imp.qits_nv.config.load_config().
+
+max_pressure:
+  decision_s: 5              # same decision interval as the DQN phase baseline
+  min_green_s: 5             # overwritten by tune_max_pressure (tuned on seed 1000, outside the test set)
+  max_green_s: 60            # safety limit used by max_pressure_mg and PQ-ITS v2 (standard signal practice)
+
+pq_its:                      # idea A: phase-level, pressure-aware signal policy (same timing as max_pressure)
+  layers: 3                  # re-uploading layers (4 qubits -> 36 parameters)
+  backend: noisy             # test-time circuit: the paper's NISQ noise model
+  shots: 1024                # per decision (base Q-ITS uses 8192)
+  adaptive:                  # adaptive shots (pq2_adaptive_signals): doubling batches up to `shots`,
+    first_batch: 32          # stop once the side of 0.5 is clear (Hoeffding bound, see reupload.py)
+    alpha: 0.05              # max probability that an early stop picks the wrong side
+
+# Demand scenarios. "uniform" is the base-paper dataset (data/demand), loaded as-is.
+# `capacity` names the OD pattern whose calibrated λ_max sets the density levels
+# (30 / 60 / 90 % of that λ_max, as in the base paper): uniform uses the base λ_max,
+# directional is calibrated by `python -m novelty_imp.experiments.calibrate_scenarios`.
+# The peak profile keeps the mean rate, so at the high level the peak itself is a
+# deliberate temporary overload (0.9 x 1.15 = 104 % of capacity).
+scenarios:
+  uniform:
+    profile: flat
+    od: uniform
+    capacity: uniform
+  peak:                      # time-varying demand: off-peak -> peak -> off-peak, mean = level λ
+    profile: peak
+    low: 0.85                # λ multiplier in the off-peak periods
+    high: 1.15               # λ multiplier at the peak (0.7/1.3 gridlocked every controller at the high level)
+    od: uniform
+    capacity: uniform
+  directional:               # commuter flow: a share of trips go from the west band to the east band
+    profile: flat
+    od: directional
+    share: 0.6               # fraction of trips that are directional
+    band_cols: 2             # width of the west (origin) and east (destination) bands
+    capacity: directional
+  rush:                      # peak profile + directional flow together (hardest case)
+    profile: peak
+    low: 0.85
+    high: 1.15
+    od: directional
+    share: 0.6
+    band_cols: 2
+    capacity: directional

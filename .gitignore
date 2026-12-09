@@ -18,14 +18,29 @@ sumo_data/results/
 # Our own reports are shared (the *.pdf rule above is for copyrighted papers)
 !docs/*.pdf
 
-# Novelty work is not shared yet
-novelty_imp/
+# Novelty (PQ-ITS): share the code, trained models, summaries and paper figures/tables.
+# Demand data (regenerable), per-run files, logs, the paper draft and the end-sem report stay local.
+novelty_imp/data/
+novelty_imp/results/**
+!novelty_imp/results/calibration/
+!novelty_imp/results/calibration/*.csv
+!novelty_imp/results/eval/
+!novelty_imp/results/eval/*.md
+!novelty_imp/results/eval/summary.csv
+!novelty_imp/results/sumo/
+!novelty_imp/results/sumo/25x25/
+!novelty_imp/results/sumo/25x25/theta_*_closed_loop.npy
+!novelty_imp/results/sumo/25x25/train_*_closed_loop.csv
+novelty_imp/paper/paper_notes.md
+novelty_imp/paper/latex/
+novelty_imp/paper/endsem_report/
+!novelty_imp/paper/figures/*.pdf
 
 # Archives (e.g. downloaded datasets)
 *.zip
 
-# SUMO evaluation outputs: share only the base-paper results (models, calibration, tables);
-# per-run files, logs and anything with novelty rows (eval_closed_loop/summary.csv) stay local
+# SUMO evaluation outputs: share models, calibration and summary tables (incl. PQ-ITS rows);
+# per-run files and logs stay local
 sumo_imp/results/**
 !sumo_imp/results/*/
 !sumo_imp/results/*/calibration*
@@ -39,6 +54,7 @@ sumo_imp/results/**
 !sumo_imp/results/*/eval/report.md
 !sumo_imp/results/*/eval_closed_loop/
 !sumo_imp/results/*/eval_closed_loop/base_summary.csv
+!sumo_imp/results/*/eval_closed_loop/summary.csv
 !sumo_imp/results/*/eval_closed_loop/report.md
 sumo_imp/data/
 # 5 x 5 SUMO runs are local smoke tests, not results
